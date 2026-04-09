@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MVPLab — Seu MVP em dias</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#0a0a0f;
+    --card:#13131a;
+    --border:#1e1e2e;
+    --purple:#7c3aed;
+    --purple2:#a855f7;
+    --blue:#3b82f6;
+    --green:#10b981;
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+  }
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;backdrop-filter:blur(20px);background:rgba(10,10,15,0.8);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,#7c3aed,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .nav-cta{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;border:none;padding:10px 22px;border-radius:8px;font-weight:600;font-size:.9rem;cursor:pointer;transition:.2s;}
+  .nav-cta:hover{opacity:.85;transform:translateY(-1px);}
+
+  /* HERO */
+  .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(124,58,237,.25) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-60%);pointer-events:none;}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);color:#a78bfa;padding:8px 16px;border-radius:999px;font-size:.85rem;font-weight:500;margin-bottom:28px;}
+  .badge span{width:8px;height:8px;background:#7c3aed;border-radius:50%;display:inline-block;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+  h1{font-size:clamp(2.2rem,6vw,4rem);font-weight:900;line-height:1.1;margin-bottom:24px;letter-spacing:-1px;}
+  h1 span{background:linear-gradient(135deg,#a855f7,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .hero-sub{font-size:1.15rem;color:var(--muted);max-width:560px;margin:0 auto 40px;line-height:1.7;}
+  .hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+  .btn-primary{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;border:none;padding:16px 32px;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer;transition:.2s;text-decoration:none;display:inline-block;}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(124,58,237,.4);}
+  .btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border);padding:16px 32px;border-radius:10px;font-weight:600;font-size:1rem;cursor:pointer;transition:.2s;text-decoration:none;display:inline-block;}
+  .btn-secondary:hover{border-color:var(--purple);color:#a78bfa;}
+  .hero-stats{display:flex;gap:40px;justify-content:center;margin-top:60px;flex-wrap:wrap;}
+  .stat{text-align:center;}
+  .stat-num{font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,#a855f7,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .stat-label{font-size:.85rem;color:var(--muted);margin-top:4px;}
+
+  /* SECTIONS */
+  section{padding:80px 24px;}
+  .container{max-width:1100px;margin:0 auto;}
+  .section-tag{font-size:.8rem;font-weight:600;color:#a78bfa;text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;}
+  .section-title{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:800;margin-bottom:16px;letter-spacing:-.5px;}
+  .section-sub{color:var(--muted);font-size:1rem;line-height:1.7;max-width:560px;}
+
+  /* PROBLEMA */
+  .problem{background:linear-gradient(135deg,rgba(124,58,237,.06),rgba(59,130,246,.06));border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .problem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:48px;}
+  .problem-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;transition:.2s;}
+  .problem-card:hover{border-color:rgba(124,58,237,.4);}
+  .problem-icon{font-size:2rem;margin-bottom:16px;}
+  .problem-card h3{font-size:1rem;font-weight:700;margin-bottom:8px;}
+  .problem-card p{font-size:.9rem;color:var(--muted);line-height:1.6;}
+
+  /* HOW IT WORKS */
+  .steps{display:flex;flex-direction:column;gap:0;margin-top:48px;position:relative;}
+  .steps::before{content:'';position:absolute;left:28px;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--purple),var(--blue));opacity:.3;}
+  .step{display:flex;gap:24px;align-items:flex-start;padding-bottom:40px;position:relative;}
+  .step-num{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;flex-shrink:0;z-index:1;}
+  .step-content h3{font-size:1.1rem;font-weight:700;margin-bottom:8px;margin-top:12px;}
+  .step-content p{color:var(--muted);font-size:.95rem;line-height:1.6;}
+
+  /* FEATURES */
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:48px;}
+  .feature-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;transition:.3s;}
+  .feature-card:hover{border-color:rgba(124,58,237,.5);transform:translateY(-4px);}
+  .feature-icon{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(59,130,246,.2));display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:16px;}
+  .feature-card h3{font-size:1rem;font-weight:700;margin-bottom:8px;}
+  .feature-card p{font-size:.88rem;color:var(--muted);line-height:1.6;}
+
+  /* PRICING */
+  .pricing{background:linear-gradient(135deg,rgba(124,58,237,.05),rgba(59,130,246,.05));border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:48px;align-items:start;}
+  .price-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:36px;transition:.3s;position:relative;}
+  .price-card:hover{transform:translateY(-6px);}
+  .price-card.featured{border-color:var(--purple);box-shadow:0 0 40px rgba(124,58,237,.2);}
+  .popular-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;padding:6px 20px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap;}
+  .plan-name{font-size:.9rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+  .plan-price{font-size:2.4rem;font-weight:900;margin-bottom:4px;}
+  .plan-price span{font-size:1rem;font-weight:500;color:var(--muted);}
+  .plan-desc{font-size:.88rem;color:var(--muted);margin-bottom:24px;line-height:1.5;}
+  .plan-features{list-style:none;display:flex;flex-direction:column;gap:12px;margin-bottom:32px;}
+  .plan-features li{font-size:.9rem;display:flex;align-items:center;gap:10px;}
+  .plan-features li::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
+  .plan-btn{width:100%;padding:14px;border-radius:10px;font-weight:700;font-size:.95rem;cursor:pointer;transition:.2s;border:none;}
+  .plan-btn.primary{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;}
+  .plan-btn.primary:hover{opacity:.85;}
+  .plan-btn.outline{background:transparent;color:var(--text);border:1px solid var(--border);}
+  .plan-btn.outline:hover{border-color:var(--purple);color:#a78bfa;}
+
+  /* FAQ */
+  .faq-list{display:flex;flex-direction:column;gap:12px;margin-top:48px;max-width:720px;}
+  .faq-item{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .faq-q{padding:20px 24px;font-weight:600;font-size:.95rem;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;}
+  .faq-q:hover{color:#a78bfa;}
+  .faq-arrow{transition:.3s;font-size:1.1rem;flex-shrink:0;}
+  .faq-a{padding:0 24px;font-size:.9rem;color:var(--muted);line-height:1.7;max-height:0;overflow:hidden;transition:.3s;}
+  .faq-item.open .faq-a{max-height:200px;padding:0 24px 20px;}
+  .faq-item.open .faq-arrow{transform:rotate(180deg);}
+
+  /* CTA FINAL */
+  .cta-final{text-align:center;padding:100px 24px;}
+  .cta-box{background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(59,130,246,.15));border:1px solid rgba(124,58,237,.3);border-radius:24px;padding:60px 40px;max-width:700px;margin:0 auto;}
+  .cta-box h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900;margin-bottom:16px;}
+  .cta-box p{color:var(--muted);margin-bottom:36px;font-size:1rem;line-height:1.7;}
+  .cta-wpp{display:inline-flex;align-items:center;gap:12px;background:#25d366;color:#fff;padding:16px 36px;border-radius:12px;font-weight:700;font-size:1.05rem;text-decoration:none;transition:.2s;}
+  .cta-wpp:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(37,211,102,.3);}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--border);padding:32px 24px;text-align:center;color:var(--muted);font-size:.85rem;}
+
+  @media(max-width:600px){
+    .hero-stats{gap:24px;}
+    .steps::before{left:24px;}
+    .step-num{width:48px;height:48px;}
+    .cta-box{padding:40px 24px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">MVPLab ⚡</div>
+  <a href="#pricing" class="nav-cta">Ver planos</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="badge"><span></span> Lançamentos em dias, não meses</div>
+    <h1>Sua ideia vira um<br><span>MVP real</span> em dias</h1>
+    <p class="hero-sub">Desenvolvemos o MVP do seu negócio com tecnologia de ponta. Rápido, funcional e pronto para conquistar seus primeiros clientes.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-primary">Quero meu MVP agora</a>
+      <a href="#how" class="btn-secondary">Como funciona?</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">7</div><div class="stat-label">dias em média</div></div>
+      <div class="stat"><div class="stat-num">3x</div><div class="stat-label">mais barato</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">funcional</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- O QUE É MVP -->
+<section style="border-top:1px solid var(--border);padding:80px 24px;">
+  <div class="container">
+    <div class="section-tag">Antes de tudo</div>
+    <h2 class="section-title">O que é um MVP?</h2>
+    <p class="section-sub" style="margin-bottom:48px;"><strong style="color:var(--text)">MVP = Minimum Viable Product</strong> — é a versão mais simples do seu produto que já resolve um problema real e gera valor para o cliente. Em vez de gastar meses construindo tudo, você lança o essencial, valida a ideia e cresce com base em dados reais.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;text-align:center;">
+        <div style="font-size:2.2rem;margin-bottom:12px;">💡</div>
+        <div style="font-size:.75rem;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">Etapa 1</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Ideia</h3>
+        <p style="font-size:.85rem;color:var(--muted);line-height:1.5;">Você identifica um problema real e pensa numa solução.</p>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--purple);font-weight:900;">→</div>
+      <div style="background:linear-gradient(135deg,rgba(124,58,237,.15),rgba(59,130,246,.15));border:1px solid rgba(124,58,237,.4);border-radius:14px;padding:28px;text-align:center;">
+        <div style="font-size:2.2rem;margin-bottom:12px;">⚡</div>
+        <div style="font-size:.75rem;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">Etapa 2 — MVP</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Lançar o essencial</h3>
+        <p style="font-size:.85rem;color:var(--muted);line-height:1.5;">Construir só o necessário para validar e gerar os primeiros clientes.</p>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--purple);font-weight:900;">→</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:28px;text-align:center;">
+        <div style="font-size:2.2rem;margin-bottom:12px;">📈</div>
+        <div style="font-size:.75rem;font-weight:700;color:#a78bfa;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">Etapa 3</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Crescer</h3>
+        <p style="font-size:.85rem;color:var(--muted);line-height:1.5;">Com dados reais e clientes pagantes, você escala com segurança.</p>
+      </div>
+    </div>
+    <div style="margin-top:32px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:12px;padding:20px 28px;display:flex;align-items:center;gap:16px;max-width:720px;">
+      <span style="font-size:1.5rem;">✅</span>
+      <p style="font-size:.92rem;color:var(--muted);line-height:1.6;"><strong style="color:var(--text)">Resumindo:</strong> MVP não é produto incompleto — é produto inteligente. É lançar rápido, aprender rápido e crescer sem desperdiçar tempo e dinheiro.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="problem">
+  <div class="container">
+    <div class="section-tag">O problema</div>
+    <h2 class="section-title">Desenvolvimento tradicional trava sua ideia</h2>
+    <p class="section-sub">Enquanto você espera, seus concorrentes lançam. A gente muda isso.</p>
+    <div class="problem-grid">
+      <div class="problem-card"><div class="problem-icon">⏳</div><h3>Meses de espera</h3><p>Agências tradicionais levam 3 a 6 meses para entregar algo básico.</p></div>
+      <div class="problem-card"><div class="problem-icon">💸</div><h3>Custo proibitivo</h3><p>Orçamentos de R$20k a R$80k antes mesmo de validar a ideia.</p></div>
+      <div class="problem-card"><div class="problem-icon">🔄</div><h3>Retrabalho infinito</h3><p>Sem metodologia ágil, você paga por mudanças que deveriam ser simples.</p></div>
+      <div class="problem-card"><div class="problem-icon">😰</div><h3>Sem visibilidade</h3><p>Você não sabe o que está sendo feito até o prazo estourar.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="section-tag">Como funciona</div>
+    <h2 class="section-title">3 passos para o seu MVP no ar</h2>
+    <p class="section-sub">Processo simples, transparente e focado em resultado.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>Você descreve sua ideia</h3>
+          <p>Por texto, áudio ou videochamada — como preferir. Entendemos o problema que você quer resolver e o público-alvo.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>A gente estrutura e constrói</h3>
+          <p>Usamos AI + desenvolvimento humano para entregar rápido sem abrir mão da qualidade. Você acompanha tudo em tempo real.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>MVP no ar, pronto para vender</h3>
+          <p>Entregamos deploy, domínio e suporte pós-lançamento. Você foca em conquistar seus primeiros clientes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="container">
+    <div class="section-tag">Diferenciais</div>
+    <h2 class="section-title">Por que escolher a MVPLab?</h2>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon">⚡</div><h3>Entrega em até 7 dias</h3><p>Metodologia ágil com foco em lançar rápido e iterar com base em dados reais.</p></div>
+      <div class="feature-card"><div class="feature-icon">🤖</div><h3>AI + Dev humano</h3><p>Combinamos o melhor da inteligência artificial com a experiência de desenvolvedores sênior.</p></div>
+      <div class="feature-card"><div class="feature-icon">📱</div><h3>Web + Mobile</h3><p>Entregamos landing pages, apps web e mobile — tudo pronto para qualquer dispositivo.</p></div>
+      <div class="feature-card"><div class="feature-icon">🔗</div><h3>Integrações prontas</h3><p>Pagamentos, WhatsApp, e-mail, analytics — tudo integrado desde o primeiro dia.</p></div>
+      <div class="feature-card"><div class="feature-icon">📊</div><h3>Painel admin</h3><p>Você gerencia seu produto sem depender de ninguém. Dashboard intuitivo incluso.</p></div>
+      <div class="feature-card"><div class="feature-icon">🛡️</div><h3>Suporte pós-entrega</h3><p>Não sumimos após o deploy. Acompanhamos seu lançamento e corrigimos o que for necessário.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-tag">Investimento</div>
+    <h2 class="section-title">Planos por projeto</h2>
+    <p class="section-sub">Sem mensalidade surpresa. Você paga uma vez e recebe um produto completo.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">R$1.497<span> /projeto</span></div>
+        <div class="plan-desc">Ideal para validar sua ideia com o mínimo necessário.</div>
+        <ul class="plan-features">
+          <li>Landing page profissional</li>
+          <li>1 funcionalidade core</li>
+          <li>Formulário + WhatsApp integrado</li>
+          <li>Deploy + domínio</li>
+          <li>7 dias de suporte</li>
+        </ul>
+        <button class="plan-btn outline" onclick="window.open('https://wa.me/5511999999999?text=Olá! Tenho interesse no plano Starter da MVPLab','_blank')">Quero o Starter</button>
+      </div>
+      <div class="price-card featured">
+        <div class="popular-badge">⭐ Mais popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">R$2.997<span> /projeto</span></div>
+        <div class="plan-desc">MVP completo para quem quer lançar com confiança.</div>
+        <ul class="plan-features">
+          <li>Tudo do Starter</li>
+          <li>MVP completo funcional</li>
+          <li>Painel administrativo</li>
+          <li>Integração de pagamento</li>
+          <li>Analytics configurado</li>
+          <li>30 dias de suporte</li>
+        </ul>
+        <button class="plan-btn primary" onclick="window.open('https://wa.me/5511999999999?text=Olá! Tenho interesse no plano Pro da MVPLab','_blank')">Quero o Pro</button>
+      </div>
+      <div class="price-card">
+        <div class="plan-name">Scale</div>
+        <div class="plan-price">R$5.997<span> /projeto</span></div>
+        <div class="plan-desc">Para negócios que precisam de robustez desde o início.</div>
+        <ul class="plan-features">
+          <li>Tudo do Pro</li>
+          <li>Integrações avançadas</li>
+          <li>App mobile (PWA)</li>
+          <li>Automações e CRM</li>
+          <li>60 dias de suporte</li>
+          <li>Consultoria de lançamento</li>
+        </ul>
+        <button class="plan-btn outline" onclick="window.open('https://wa.me/5511999999999?text=Olá! Tenho interesse no plano Scale da MVPLab','_blank')">Quero o Scale</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section>
+  <div class="container">
+    <div class="section-tag">FAQ</div>
+    <h2 class="section-title">Dúvidas frequentes</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">Realmente entregam em 7 dias? <span class="faq-arrow">▼</span></div>
+        <div class="faq-a">Sim! Para os planos Starter e Pro, a entrega média é de 5 a 7 dias úteis após a aprovação do briefing. Projetos Scale podem levar até 14 dias dependendo da complexidade.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Preciso saber programar? <span class="faq-arrow">▼</span></div>
+        <div class="faq-a">Não! Nossa proposta é exatamente essa — você traz a ideia e nós cuidamos de tudo tecnicamente. Basta nos explicar o que você quer resolver.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Posso solicitar alterações após a entrega? <span class="faq-arrow">▼</span></div>
+        <div class="faq-a">Sim. Todos os planos incluem um período de suporte onde pequenas alterações são incluídas sem custo adicional. Mudanças maiores de escopo são orçadas separadamente.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">O MVP fica no meu nome? <span class="faq-arrow">▼</span></div>
+        <div class="faq-a">100%. Ao finalizar o projeto, você recebe todos os acessos — código-fonte, domínio, hospedagem. É seu por completo.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Quais formas de pagamento? <span class="faq-arrow">▼</span></div>
+        <div class="faq-a">Aceitamos PIX, cartão de crédito (parcelado em até 6x) e transferência. Trabalhamos com 50% de entrada e 50% na entrega.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-final" id="contact">
+  <div class="cta-box">
+    <h2>Pronto para tirar sua ideia do papel?</h2>
+    <p>Fale com a gente agora pelo WhatsApp. É rápido, sem compromisso e sem enrolação.</p>
+    <a class="cta-wpp" href="https://wa.me/5511999999999?text=Olá! Quero saber mais sobre a MVPLab" target="_blank">
+      <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Falar no WhatsApp
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 MVPLab · Todos os direitos reservados</p>
+</footer>
+
+<script>
+  document.querySelectorAll('.faq-q').forEach(q=>{
+    q.addEventListener('click',()=>{
+      const item=q.parentElement;
+      const isOpen=item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+      if(!isOpen) item.classList.add('open');
+    });
+  });
+</script>
+</body>
+</html>
